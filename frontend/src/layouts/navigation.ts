@@ -1,4 +1,4 @@
-import { BarChart3, Bot, CalendarDays, House, Layers, ListChecks, ListTodo, Trophy, UserRound } from "lucide-vue-next"
+import { BarChart3, Bot, CalendarDays, House, KeyRound, Layers, ListChecks, ListTodo, Trophy, UserRound } from "lucide-vue-next"
 import type { Component } from "vue"
 
 export interface NavItem {
@@ -22,5 +22,6 @@ export const SECONDARY: NavItem[] = [
 	{ name: "routines", label: "Routines", icon: Layers, color: "#1FB5A8" },
 	{ name: "challenges", label: "Challenges", icon: Trophy, color: "#FF9F43" },
 	{ name: "coach", label: "AI Coach", icon: Bot, color: "#7657F6" },
+	{ name: "vault", label: "My Vault", icon: KeyRound, color: "#4D8DFF" },
 	{ name: "profile", label: "Profile", icon: UserRound, color: "#F56FA1" },
 ]

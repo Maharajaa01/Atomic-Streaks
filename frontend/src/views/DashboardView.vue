@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bot, ChevronRight, LayoutList, ListTodo, Moon, Plus, RefreshCw, Sprout, Sun, Sunrise, Sunset, Trophy } from "lucide-vue-next"
+import { Bot, ChevronRight, KeyRound, LayoutList, ListTodo, Moon, Plus, RefreshCw, Sprout, Sun, Sunrise, Sunset, Trophy } from "lucide-vue-next"
 import { computed, onMounted, ref, watch } from "vue"
 
 import { getPlanDay } from "@/api/planner"
@@ -250,6 +250,14 @@ const completedInPeriod = computed(() => sections.value.reduce((n, [, list]) => 
 							<span class="block truncate text-[12px] text-ink-500 dark:text-ink-400">Ideas and tips</span>
 						</span>
 						<ChevronRight class="hidden h-5 w-5 text-ink-400 sm:block" />
+					</RouterLink>
+					<RouterLink :to="{ name: 'vault' }" class="group col-span-2 flex items-center gap-3 rounded-3xl bg-mint-50 p-4 dark:bg-mint-500/10 lg:col-span-1">
+						<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-mint-500 text-white"><KeyRound class="h-5 w-5" /></span>
+						<span class="min-w-0 flex-1">
+							<span class="block text-[15px] font-bold text-ink-900 dark:text-white">My Vault</span>
+							<span class="block truncate text-[12px] text-ink-500 dark:text-ink-400">Sites, usernames and passwords</span>
+						</span>
+						<ChevronRight class="h-5 w-5 text-ink-400" />
 					</RouterLink>
 				</nav>
 			</aside>

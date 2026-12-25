@@ -22,6 +22,7 @@ SUBSCRIPTION = "Atomic Notification Subscription"
 CONVERSATION = "Atomic Coach Conversation"
 SETTINGS = "Atomic Streak Settings"
 PLAN_TASK = "Atomic Plan Task"
+VAULT_ITEM = "Atomic Vault Item"
 
 # Every DocType whose rows belong to one user (a `user` Link field). Used by the ownership
 # mixin, the delete-user cleanup and the isolation tests.
@@ -35,6 +36,7 @@ USER_OWNED = (
 	SUBSCRIPTION,
 	CONVERSATION,
 	PLAN_TASK,
+	VAULT_ITEM,
 )
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 import frappe
 from frappe import _
 
-from atomic_streak.constants import PROFILE
+from atomic_streak.constants import PROFILE, SETTINGS
 
 HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 ICON_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -25,6 +25,11 @@ def require_login() -> str:
 	user = frappe.session.user
 	if not user or user == "Guest":
 		raise frappe.PermissionError(_("Please sign in to continue."))
+	if user == "Administrator":
+		# Settings can make Administrator the same person as a real app user in /atomic-streak.
+		alias = frappe.db.get_single_value(SETTINGS, "administrator_acts_as")
+		if alias and alias not in ("Administrator", "Guest") and frappe.db.exists("User", alias):
+			return alias
 	return user
 
 

@@ -376,3 +376,21 @@ export interface PlanDay {
 	/** future days that already have tasks */
 	upcoming: { date: string; total: number; done: number }[]
 }
+
+// ------------------------------------------------------------------ my vault
+export interface VaultItem {
+	name: string
+	title: string
+	site_url: string
+	username: string
+	notes: string
+	is_favorite: 0 | 1
+	has_password: boolean
+	modified: string | null
+}
+
+export interface VaultStatus {
+	unlocked: boolean
+	/** how long the vault stays open without use */
+	minutes: number
+}

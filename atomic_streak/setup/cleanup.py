@@ -6,7 +6,7 @@ deleting a user isn't blocked by their habits and their private data doesn't out
 
 import frappe
 
-from atomic_streak.constants import CATEGORY, CHALLENGE, USER_OWNED
+from atomic_streak.constants import CATEGORY, CHALLENGE, USER_OWNED, VAULT_ITEM
 
 
 def on_user_trash(doc, method=None):
@@ -22,6 +22,9 @@ def on_user_trash(doc, method=None):
 			continue
 		for child in child_tables.get(doctype, ()):
 			frappe.db.delete(child, {"parenttype": doctype, "parent": ["in", names]})
+		if doctype == VAULT_ITEM:
+			# saved passwords live encrypted in __Auth, not in the vault rows themselves
+			frappe.db.delete("__Auth", {"doctype": VAULT_ITEM, "name": ["in", names]})
 		frappe.db.delete(doctype, {"name": ["in", names]})
 
 	# the user's custom categories / challenges (built-in ones have no owner)

@@ -56,6 +56,7 @@ export const router = createRouter({
 		{ path: "/challenges", name: "challenges", component: () => import("@/views/ChallengesView.vue"), meta: { title: "Challenges" } },
 		{ path: "/coach", name: "coach", component: () => import("@/views/CoachView.vue"), meta: { title: "AI Coach" } },
 		{ path: "/plan", name: "plan", component: () => import("@/views/PlannerView.vue"), meta: { title: "Day Plan" } },
+		{ path: "/vault", name: "vault", component: () => import("@/views/VaultView.vue"), meta: { title: "My Vault" } },
 		{ path: "/routines", name: "routines", component: () => import("@/views/RoutinesView.vue"), meta: { title: "Routines" } },
 		{ path: "/profile", name: "profile", component: () => import("@/views/ProfileView.vue"), meta: { title: "Profile" } },
 		{ path: "/:pathMatch(.*)*", name: "not-found", component: () => import("@/views/NotFoundView.vue"), meta: { title: "Not found" } },

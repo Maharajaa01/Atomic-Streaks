@@ -191,7 +191,8 @@ export function currentUser(): string | null {
 
 function cacheKey(name: string, args: Record<string, unknown>): string | null {
 	const user = currentUser()
-	if (!user || name.startsWith("auth.")) return null
+	// the vault's list (sites, usernames) is never kept on the device
+	if (!user || name.startsWith("auth.") || name.startsWith("vault.")) return null
 	const params = Object.entries(args)
 		.filter(([, v]) => v !== undefined && v !== null && v !== "")
 		.sort(([a], [b]) => a.localeCompare(b))

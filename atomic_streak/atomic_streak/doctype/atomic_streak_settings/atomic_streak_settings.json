@@ -7,6 +7,7 @@
  "field_order": [
   "accounts_section",
   "allow_signup",
+  "administrator_acts_as",
   "ai_section",
   "ai_enabled",
   "ai_provider",
@@ -34,6 +35,13 @@
    "fieldtype": "Check",
    "label": "Allow public sign-up at /atomic-streak/signup",
    "default": "1"
+  },
+  {
+   "fieldname": "administrator_acts_as",
+   "fieldtype": "Link",
+   "options": "User",
+   "label": "Administrator uses the account of",
+   "description": "When signed in as Administrator, /atomic-streak shows and edits this user's habits, day plan and everything else, as if they were the same person."
   },
   {
    "fieldname": "ai_section",
@@ -130,7 +138,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-23 09:00:00.000000",
+ "modified": "2026-12-01 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Atomic Streak",
  "name": "Atomic Streak Settings",
