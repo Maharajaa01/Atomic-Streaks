@@ -5,6 +5,7 @@ import { computed, onMounted, ref, watch } from "vue"
 import { getPlanDay } from "@/api/planner"
 import type { DayPeriod, PlanDay, TodayHabit } from "@/api/types"
 
+import FitnessCards from "@/components/fitness/FitnessCards.vue"
 import DailyProgressCard from "@/components/habits/DailyProgressCard.vue"
 import HabitCard from "@/components/habits/HabitCard.vue"
 import WeekStrip from "@/components/habits/WeekStrip.vue"
@@ -122,6 +123,7 @@ const completedInPeriod = computed(() => sections.value.reduce((n, [, list]) => 
 		<div v-else-if="view" class="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
 			<div class="min-w-0 space-y-5">
 				<DailyProgressCard :view="view" />
+				<FitnessCards />
 				<WeekStrip class="lg:hidden" :days="view.week" />
 
 				<div

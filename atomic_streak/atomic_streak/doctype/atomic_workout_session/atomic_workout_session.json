@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "creation": "2027-01-01 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "session_date",
+  "title",
+  "workout_plan",
+  "warmup",
+  "rest_seconds",
+  "col1",
+  "is_finished",
+  "finished_at",
+  "notes",
+  "sets_section",
+  "sets"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "search_index": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "session_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Workout",
+   "reqd": 1,
+   "in_list_view": 1,
+   "length": 80
+  },
+  {
+   "fieldname": "workout_plan",
+   "fieldtype": "Link",
+   "label": "Workout plan",
+   "options": "Atomic Workout Plan"
+  },
+  {
+   "fieldname": "warmup",
+   "fieldtype": "Data",
+   "label": "Warm-up",
+   "length": 140
+  },
+  {
+   "fieldname": "rest_seconds",
+   "fieldtype": "Int",
+   "label": "Rest between sets (seconds)",
+   "default": "90"
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_finished",
+   "fieldtype": "Check",
+   "label": "Finished",
+   "default": "0",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "finished_at",
+   "fieldtype": "Datetime",
+   "label": "Finished at",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "sets_section",
+   "fieldtype": "Section Break",
+   "label": "Sets in order"
+  },
+  {
+   "fieldname": "sets",
+   "fieldtype": "Table",
+   "label": "Sets",
+   "options": "Atomic Workout Set"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2027-01-01 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Atomic Streak",
+ "name": "Atomic Workout Session",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1,
+   "permlevel": 0
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "session_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 0
+}

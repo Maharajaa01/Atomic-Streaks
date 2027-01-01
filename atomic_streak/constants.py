@@ -23,6 +23,11 @@ CONVERSATION = "Atomic Coach Conversation"
 SETTINGS = "Atomic Streak Settings"
 PLAN_TASK = "Atomic Plan Task"
 VAULT_ITEM = "Atomic Vault Item"
+WORKOUT_PLAN = "Atomic Workout Plan"
+WORKOUT_SESSION = "Atomic Workout Session"
+WORKOUT_SET = "Atomic Workout Set"
+MEAL_PLAN = "Atomic Meal Plan"
+MEAL_LOG = "Atomic Meal Log"
 
 # Every DocType whose rows belong to one user (a `user` Link field). Used by the ownership
 # mixin, the delete-user cleanup and the isolation tests.
@@ -37,6 +42,10 @@ USER_OWNED = (
 	CONVERSATION,
 	PLAN_TASK,
 	VAULT_ITEM,
+	WORKOUT_PLAN,
+	WORKOUT_SESSION,
+	MEAL_PLAN,
+	MEAL_LOG,
 )
 
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

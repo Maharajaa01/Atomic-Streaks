@@ -1,4 +1,4 @@
-import { BarChart3, Bot, CalendarDays, House, KeyRound, Layers, ListChecks, ListTodo, Trophy, UserRound } from "lucide-vue-next"
+import { BarChart3, Bot, CalendarDays, Dumbbell, House, KeyRound, Layers, ListChecks, ListTodo, Salad, Trophy, UserRound } from "lucide-vue-next"
 import type { Component } from "vue"
 
 export interface NavItem {
@@ -19,6 +19,8 @@ export const PRIMARY: NavItem[] = [
 
 /** Reached from Home on phones; listed under the main items on desktop. */
 export const SECONDARY: NavItem[] = [
+	{ name: "workout", label: "Workout", icon: Dumbbell, color: "#FF9F43" },
+	{ name: "meals", label: "Meals", icon: Salad, color: "#26C281" },
 	{ name: "routines", label: "Routines", icon: Layers, color: "#1FB5A8" },
 	{ name: "challenges", label: "Challenges", icon: Trophy, color: "#FF9F43" },
 	{ name: "coach", label: "AI Coach", icon: Bot, color: "#7657F6" },
