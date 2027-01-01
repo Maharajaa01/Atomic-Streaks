@@ -6,14 +6,8 @@ from datetime import date, timedelta
 import frappe
 from frappe import _
 
-from atomic_streak.constants import WEEKDAYS
+from atomic_streak.constants import MEAL_LOG, MEAL_PLAN, WEEKDAYS, WORKOUT_PLAN, WORKOUT_SESSION, WORKOUT_SET
 from atomic_streak.utils import clean_hhmm, clean_text, user_today
-
-WORKOUT_PLAN = "Atomic Workout Plan"
-WORKOUT_SESSION = "Atomic Workout Session"
-WORKOUT_SET = "Atomic Workout Set"
-MEAL_PLAN = "Atomic Meal Plan"
-MEAL_LOG = "Atomic Meal Log"
 
 MEASURES = ("Weight and reps", "Reps", "Time")
 UNITS = ("kg", "lbs")

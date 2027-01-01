@@ -48,6 +48,24 @@ class FitnessTestCase(FrappeTestCase):
 				action()
 
 
+class TestUserDeletion(FitnessTestCase):
+	def test_deleting_a_user_removes_their_workouts_and_meals(self):
+		email = "dave@atomicstreak.test"
+		make_user(email)
+		frappe.set_user(email)
+		plan = workouts.add_starter(email)[0]["name"]
+		session = workouts.start(email, plan)["name"]
+		meal = meals.add_starter(email)[0]["name"]
+		meals.set_eaten(email, meal, None, True)
+		frappe.set_user("Administrator")
+		frappe.delete_doc("User", email)
+		self.assertFalse(frappe.db.exists("User", email))
+		for doctype in (WORKOUT_PLAN, WORKOUT_SESSION, MEAL_PLAN, MEAL_LOG):
+			self.assertFalse(frappe.db.exists(doctype, {"user": email}), doctype)
+		self.assertFalse(frappe.db.exists("Atomic Workout Plan Exercise", {"parent": plan}))
+		self.assertFalse(frappe.db.exists("Atomic Workout Set", {"parent": session}))
+
+
 class TestWorkouts(FitnessTestCase):
 	def plan(self, **kw):
 		exercises = [

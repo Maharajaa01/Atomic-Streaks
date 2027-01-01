@@ -15,6 +15,8 @@ def on_user_trash(doc, method=None):
 		"Atomic Habit": ("Atomic Habit Schedule", "Atomic Habit Pause"),
 		"Atomic Habit Routine": ("Atomic Habit Routine Item",),
 		"Atomic Coach Conversation": ("Atomic Coach Message",),
+		"Atomic Workout Plan": ("Atomic Workout Plan Exercise",),
+		"Atomic Workout Session": ("Atomic Workout Set",),
 	}
 	for doctype in USER_OWNED:
 		names = frappe.get_all(doctype, filters={"user": user}, pluck="name")
