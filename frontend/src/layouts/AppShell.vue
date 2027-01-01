@@ -25,14 +25,14 @@ const hideTabs = computed(() => !!route.meta.hideTabs)
 		</a>
 
 		<!-- desktop sidebar -->
-		<aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-ink-200/70 bg-white px-4 py-6 dark:border-night-800 dark:bg-night-900 lg:flex">
+		<aside class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto border-r border-ink-200/70 bg-white px-4 py-6 dark:border-night-800 dark:bg-night-900 lg:flex">
 			<RouterLink to="/" class="mb-8 rounded-xl px-2"><AppLogo :size="36" /></RouterLink>
-			<nav aria-label="Main" class="flex flex-col gap-1">
+			<nav aria-label="Main" class="flex flex-col gap-0.5">
 				<RouterLink
 					v-for="item in [...PRIMARY, ...SECONDARY]"
 					:key="item.name"
 					:to="{ name: item.name }"
-					class="group flex h-12 items-center gap-3 rounded-2xl px-3 text-[15px] font-semibold transition-colors"
+					class="group flex h-11 shrink-0 items-center gap-3 rounded-2xl px-3 text-[15px] font-semibold transition-colors"
 					:class="
 						section === item.name
 							? 'bg-grape-50 text-grape-700 dark:bg-grape-500/15 dark:text-grape-200'
@@ -51,13 +51,13 @@ const hideTabs = computed(() => !!route.meta.hideTabs)
 			</nav>
 			<RouterLink
 				:to="{ name: 'habit-new' }"
-				class="mt-6 flex h-12 items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-grape-500 to-grape-600 font-bold text-white shadow-lift hover:to-grape-700"
+				class="mt-6 flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-gradient-to-br from-grape-500 to-grape-600 font-bold text-white shadow-lift hover:to-grape-700"
 			>
 				<Plus class="h-5 w-5" :stroke-width="2.6" /> New habit
 			</RouterLink>
 			<RouterLink
 				:to="{ name: 'profile' }"
-				class="mt-auto flex items-center gap-3 rounded-2xl p-2 hover:bg-ink-100 dark:hover:bg-night-800"
+				class="mt-auto flex shrink-0 items-center gap-3 rounded-2xl p-2 hover:bg-ink-100 dark:hover:bg-night-800"
 			>
 				<UserAvatar :size="40" />
 				<span class="min-w-0">
