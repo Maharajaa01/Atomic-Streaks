@@ -152,9 +152,8 @@ async function finish() {
 	changed()
 	const saved = await flush()
 	finishing.value = false
-	if (saved) toast.success(`Workout done. ${done.value} sets logged!`)
-	else toast.show("Saved on this phone. It will be sent when you're back online.")
-	await router.replace({ name: "workout" })
+	if (!saved) toast.show("Saved on this phone. It will be sent when you're back online.")
+	await router.replace({ name: "workout", state: { finished: saved } })
 }
 async function remove() {
 	const ok = await confirm.ask({ title: "Delete this workout?", body: "Its sets are deleted too. This can't be undone.", confirmLabel: "Delete", danger: true })

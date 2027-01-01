@@ -4,6 +4,8 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 
 import { addStarterWorkouts, getWorkoutOverview, startWorkout, type WorkoutOverview, type WorkoutPlan } from "@/api/workout"
+import StreakCard from "@/components/fitness/StreakCard.vue"
+import StreakSheet from "@/components/fitness/StreakSheet.vue"
 import AppButton from "@/components/ui/AppButton.vue"
 import EmptyState from "@/components/ui/EmptyState.vue"
 import PageHeader from "@/components/ui/PageHeader.vue"
@@ -17,6 +19,7 @@ const router = useRouter()
 const toast = useToast()
 const view = ref<WorkoutOverview | null>(null)
 const error = ref("")
+const celebrate = ref(false)
 
 async function load() {
 	error.value = ""
@@ -27,7 +30,13 @@ async function load() {
 		error.value = (e as Error).message
 	}
 }
-onMounted(load)
+onMounted(async () => {
+	// set by the session page when a workout was just finished; cleared so a reload doesn't repeat it
+	const finished = !!history.state?.finished
+	if (finished) history.replaceState({ ...history.state, finished: false }, "")
+	await load()
+	celebrate.value = finished && !!view.value?.streak?.done_today
+})
 watch(online, (now) => now && load())
 
 const todays = computed(() => view.value?.sessions.filter((s) => s.date === view.value?.today) ?? [])
@@ -118,6 +127,8 @@ const useStarter = () =>
 				<p class="mt-1 text-[14px] text-ink-500 dark:text-ink-400">Nothing is planned for {{ view.weekday }}. You can still start any workout below.</p>
 			</section>
 
+			<StreakCard v-if="view.streak && (view.plans.length || view.sessions.length)" :streak="view.streak" kind="workout" />
+
 			<section v-if="view.plans.length || view.sessions.length" aria-labelledby="plans-title">
 				<div class="mb-3 flex items-center justify-between">
 					<h2 id="plans-title" class="text-[20px] font-extrabold">My workouts</h2>
@@ -156,5 +167,6 @@ const useStarter = () =>
 				</ul>
 			</section>
 		</div>
+		<StreakSheet :open="celebrate" :days="view?.streak?.current ?? 0" title="Workout done" @close="celebrate = false" />
 	</div>
 </template>

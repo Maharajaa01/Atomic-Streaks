@@ -6,6 +6,8 @@ import { useRoute, useRouter } from "vue-router"
 import { addStarterMeals, deleteMealLog, getMealDay, saveMealLog, setMealEaten, type DayMeal, type MealDay, type MealInput } from "@/api/meal"
 import { saveToCache } from "@/api/client"
 import MealFields from "@/components/fitness/MealFields.vue"
+import StreakCard from "@/components/fitness/StreakCard.vue"
+import StreakSheet from "@/components/fitness/StreakSheet.vue"
 import AppButton from "@/components/ui/AppButton.vue"
 import BottomSheet from "@/components/ui/BottomSheet.vue"
 import EmptyState from "@/components/ui/EmptyState.vue"
@@ -64,6 +66,7 @@ const totals = computed(() => [
 	{ label: "Calories", unit: "kcal", value: sum("calories"), target: view.value?.target.calories ?? 0, bar: "bg-tangerine-500" },
 ])
 
+const celebrate = ref(false)
 const busy = ref("")
 /** Run a change that answers with the whole day, and show that day. */
 async function apply(key: string, action: () => Promise<MealDay>): Promise<boolean> {
@@ -77,7 +80,9 @@ async function apply(key: string, action: () => Promise<MealDay>): Promise<boole
 	try {
 		const day = await action()
 		saveToCache("meal.get_day", { date: requested.value }, day)
+		const before = view.value?.streak
 		if (mine === seq) view.value = day
+		if (isToday.value && before && !before.done_today && day.streak?.done_today) celebrate.value = true
 		return true
 	} catch (e) {
 		toast.error((e as Error).message)
@@ -175,6 +180,8 @@ async function useStarter() {
 					</div>
 				</section>
 
+				<StreakCard v-if="isToday && view.streak" class="mb-5" :streak="view.streak" kind="meal" />
+
 				<p v-if="isFuture" class="mb-3 px-1 text-[14px] text-ink-500 dark:text-ink-400">This is what's planned. You can tick meals when the day comes.</p>
 				<ul class="space-y-2.5">
 					<li v-for="m in view.meals" :key="m.plan ?? m.log!" class="flex items-center gap-3 rounded-3xl p-3 pr-4 shadow-soft transition-colors" :class="m.log ? 'bg-mint-50 dark:bg-mint-500/10' : 'bg-white dark:bg-night-900'">
@@ -203,6 +210,8 @@ async function useStarter() {
 				<AppButton v-if="!isFuture" class="mt-3" variant="secondary" size="lg" block @click="openMeal(null)"><Plus class="h-5 w-5" /> Add something else</AppButton>
 			</template>
 		</div>
+
+		<StreakSheet :open="celebrate" :days="view?.streak?.current ?? 0" title="Streak kept" @close="celebrate = false" />
 
 		<BottomSheet :open="!!editing" :title="editing?.meal ? 'What did you eat?' : 'Add a meal'" @close="editing = null">
 			<form v-if="editing" class="space-y-5" @submit.prevent="save">

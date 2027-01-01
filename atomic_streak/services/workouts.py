@@ -21,6 +21,7 @@ from atomic_streak.services.fitness import (
 	text,
 	weekday,
 )
+from atomic_streak.services.fitness_streaks import workout_streak
 from atomic_streak.utils import user_today
 
 MAX_PLANS = 30
@@ -181,7 +182,7 @@ def _summaries(user: str, filters: dict | None = None) -> list[dict]:
 
 def overview(user: str) -> dict:
 	today = user_today(user)
-	return {"today": str(today), "weekday": weekday(today), "plans": _plans(user), "sessions": _summaries(user)}
+	return {"today": str(today), "weekday": weekday(today), "plans": _plans(user), "sessions": _summaries(user), "streak": workout_streak(user)}
 
 
 def today_summary(user: str) -> dict:
@@ -191,6 +192,7 @@ def today_summary(user: str) -> dict:
 		"planned": frappe.db.get_value(WORKOUT_PLAN, {"user": user, "weekday": weekday(today)}, "title"),
 		"has_plans": bool(frappe.db.exists(WORKOUT_PLAN, {"user": user})),
 		"sessions": _summaries(user, {"session_date": today}),
+		"streak": workout_streak(user),
 	}
 
 

@@ -18,6 +18,7 @@ from atomic_streak.services.fitness import (
 	text,
 	weekday,
 )
+from atomic_streak.services.fitness_streaks import meal_streak
 from atomic_streak.utils import user_today
 
 MAX_PLANNED = 60
@@ -81,6 +82,7 @@ def get_day(user: str, day=None) -> dict:
 		"today": str(today),
 		"has_plan": bool(all_planned),
 		"meals": sorted(meals, key=_by_time),
+		"streak": meal_streak(user),
 		"target": {"protein": round(sum(p["protein"] for p in planned), 1), "calories": sum(p["calories"] for p in planned)},
 	}
 

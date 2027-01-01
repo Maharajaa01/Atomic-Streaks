@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Home shortcuts: today's workout and meals at a glance. */
-import { Dumbbell, Salad } from "lucide-vue-next"
+import { Dumbbell, Flame, Salad } from "lucide-vue-next"
 import { computed, onMounted, ref } from "vue"
 
 import { getMealDay, type MealDay } from "@/api/meal"
@@ -39,14 +39,24 @@ const mealText = computed(() => {
 <template>
 	<nav aria-label="Workout and meals" class="grid grid-cols-2 gap-3">
 		<RouterLink :to="{ name: 'workout' }" class="flex min-w-0 flex-col gap-3 rounded-3xl bg-tangerine-50 p-4 dark:bg-tangerine-500/10">
-			<span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-tangerine-500 text-white"><Dumbbell class="h-5 w-5" /></span>
+			<span class="flex items-start justify-between">
+				<span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-tangerine-500 text-white"><Dumbbell class="h-5 w-5" /></span>
+				<span v-if="workout?.streak?.current" class="inline-flex items-center gap-1 text-[16px] font-extrabold tabular-nums text-tangerine-700 dark:text-tangerine-400">
+					<Flame class="h-5 w-5" /> {{ workout.streak.current }}<span class="sr-only"> day streak</span>
+				</span>
+			</span>
 			<span>
 				<span class="block text-[16px] font-bold text-ink-900 dark:text-white">Workout</span>
 				<span class="block text-[13px] leading-snug text-ink-600 dark:text-ink-300">{{ workoutText }}</span>
 			</span>
 		</RouterLink>
 		<RouterLink :to="{ name: 'meals' }" class="flex min-w-0 flex-col gap-3 rounded-3xl bg-mint-50 p-4 dark:bg-mint-500/10">
-			<span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint-500 text-white"><Salad class="h-5 w-5" /></span>
+			<span class="flex items-start justify-between">
+				<span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-mint-500 text-white"><Salad class="h-5 w-5" /></span>
+				<span v-if="meals?.streak?.current" class="inline-flex items-center gap-1 text-[16px] font-extrabold tabular-nums text-tangerine-700 dark:text-tangerine-400">
+					<Flame class="h-5 w-5" /> {{ meals.streak.current }}<span class="sr-only"> day streak</span>
+				</span>
+			</span>
 			<span>
 				<span class="block text-[16px] font-bold text-ink-900 dark:text-white">Meals</span>
 				<span class="block text-[13px] leading-snug text-ink-600 dark:text-ink-300">{{ mealText }}</span>

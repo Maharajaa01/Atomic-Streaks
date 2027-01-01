@@ -1,5 +1,6 @@
 /** Workout tracking: reusable workouts and the sets done in each session. */
 import { call } from "./client"
+import type { FitnessStreak } from "./fitness"
 
 export type Measure = "Weight and reps" | "Reps" | "Time"
 export type WeightUnit = "kg" | "lbs"
@@ -74,12 +75,15 @@ export interface WorkoutOverview {
 	weekday: string
 	plans: WorkoutPlan[]
 	sessions: SessionSummary[]
+	/** missing only in a copy saved by an older version of the app */
+	streak?: FitnessStreak
 }
 
 export interface WorkoutToday {
 	planned: string | null
 	has_plans: boolean
 	sessions: SessionSummary[]
+	streak?: FitnessStreak
 }
 
 export type SessionChanges = Pick<WorkoutSession, "title" | "notes" | "is_finished" | "sets">

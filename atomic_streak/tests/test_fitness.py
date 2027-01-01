@@ -5,7 +5,7 @@ Everything is created inside the test transaction and rolled back afterwards.
 Run:  CI=1 bench --site <site> run-tests --module atomic_streak.tests.test_fitness
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -19,6 +19,7 @@ from atomic_streak.services.fitness import (
 	WORKOUT_SESSION,
 	weekday,
 )
+from atomic_streak.services.fitness_streaks import day_streak
 from atomic_streak.tests.test_ownership import ALICE, BOB, make_user
 from atomic_streak.utils import user_today
 
@@ -297,3 +298,40 @@ class TestSync(FitnessTestCase):
 			lambda: sync.save_workout_plans(BOB, [{"name": name, "title": "x"}]),
 			lambda: sync.save_meal_plan(BOB, [{"name": meal, "title": "x"}]),
 		)
+
+
+class TestStreaks(FitnessTestCase):
+	def test_day_rules(self):
+		mon = date(2026, 11, 2)
+		days = lambda *offsets: {mon + timedelta(days=o) for o in offsets}  # noqa: E731
+		due = {0, 1, 3}  # Monday, Tuesday, Thursday
+
+		def streak(done, today):
+			s = day_streak(done, due, mon + timedelta(days=today))
+			return s["current"], s["longest"]
+
+		self.assertEqual(streak(set(), 3), (0, 0))
+		self.assertEqual(streak(days(0, 1, 3), 6), (3, 3))  # rest days don't break it
+		self.assertEqual(streak(days(0, 1), 3), (2, 2))  # today is still open
+		self.assertEqual(streak(days(0, 1), 4), (0, 2))  # Thursday was missed
+		self.assertEqual(streak(days(0, 1, 3, 4), 4), (4, 4))  # a workout on a rest day counts
+		week = day_streak(days(0, 3), due, mon + timedelta(days=4))["week"]
+		self.assertEqual([d["state"] for d in week], ["done", "missed", "rest", "done", "rest", "rest", "rest"])
+
+	def test_workout_counts_once_a_set_is_ticked(self):
+		s = workouts.start(ALICE)
+		sets = [{"exercise": "Row", "reps": 8, "is_done": 0}]
+		workouts.save_session(ALICE, s["name"], {"sets": sets})
+		self.assertEqual(workouts.overview(ALICE)["streak"]["current"], 0)
+		workouts.save_session(ALICE, s["name"], {"sets": [{**sets[0], "is_done": 1}]})
+		self.assertEqual(workouts.today_summary(ALICE)["streak"]["current"], 1)
+
+	def test_ticking_a_meal_grows_and_unticking_shrinks(self):
+		meals.save_planned(ALICE, {"title": "Lunch"})
+		for offset in (-2, -1):
+			sync.log_meals(ALICE, [{"title": "Lunch"}], self.day(offset))
+		self.assertEqual((meals.get_day(ALICE)["streak"]["current"], meals.get_day(ALICE)["streak"]["done_today"]), (2, False))
+		self.assertEqual(sync.log_meals(ALICE, [{"title": "Lunch"}])["streak"]["current"], 3)
+		self.assertEqual(sync.log_meals(ALICE, [{"title": "Lunch", "eaten": False}])["streak"]["current"], 2)
+		frappe.set_user(BOB)
+		self.assertEqual(meals.get_day(BOB)["streak"]["current"], 0)

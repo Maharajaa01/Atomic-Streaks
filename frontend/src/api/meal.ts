@@ -1,5 +1,6 @@
 /** Meal tracking: the planned meals of each day and what was eaten. */
 import { call } from "./client"
+import type { FitnessStreak } from "./fitness"
 
 export interface MealInput {
 	title: string
@@ -25,6 +26,8 @@ export interface MealDay {
 	meals: DayMeal[]
 	/** what the day's planned meals add up to */
 	target: { protein: number; calories: number }
+	/** missing only in a copy saved by an older version of the app */
+	streak?: FitnessStreak
 }
 
 export interface PlannedMeal extends MealInput {
