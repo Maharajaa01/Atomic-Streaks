@@ -4,7 +4,7 @@ from frappe.model.document import Document
 
 from atomic_streak.constants import WEEKDAYS
 from atomic_streak.doc_mixins import OwnedDocument
-from atomic_streak.services.fitness import clean_exercise, clean_int
+from atomic_streak.services.fitness import clean_exercise, clean_int, clean_number
 from atomic_streak.utils import clean_text
 
 MAX_EXERCISES = 20
@@ -26,6 +26,7 @@ class AtomicWorkoutPlan(OwnedDocument, Document):
 		for row in self.exercises:
 			clean_exercise(row)
 			row.sets = clean_int(row.sets, _("Sets"), 1, MAX_SETS)
+			row.weight = clean_number(row.weight, _("Weight"), 2000) if row.measure == "Weight and reps" else 0
 			if row.exercise.lower() in seen:
 				frappe.throw(_("{0} is in this workout twice.").format(row.exercise))
 			seen.add(row.exercise.lower())

@@ -113,14 +113,14 @@ async function removeSet(group: ExerciseGroup) {
 // ------------------------------------------------------------------ add exercise
 const adding = ref<PlanExercise | null>(null)
 function openAdd() {
-	adding.value = { exercise: "", sets: 3, target: "", measure: "Weight and reps", unit: session.value!.sets[0]?.unit ?? "kg" }
+	adding.value = { exercise: "", sets: 3, target: "", measure: "Weight and reps", unit: session.value!.sets[0]?.unit ?? "kg", weight: 0 }
 }
 function addExercise() {
 	const { exercise, sets, ...rest } = adding.value!
 	const name = exercise.trim()
 	if (!name) return toast.error("Give the exercise a name.")
 	if (groups.value.some((g) => g.exercise.toLowerCase() === name.toLowerCase())) return toast.error(`${name} is already in this workout.`)
-	for (let i = 0; i < sets; i++) session.value!.sets.push({ ...rest, exercise: name, weight: 0, reps: 0, is_done: 0 })
+	for (let i = 0; i < sets; i++) session.value!.sets.push({ ...rest, exercise: name, reps: 0, is_done: 0 })
 	adding.value = null
 	changed()
 }
@@ -202,7 +202,7 @@ async function remove() {
 					</button>
 				</div>
 				<p v-if="session.last[g.exercise]" class="mt-1 px-1 text-[13px] text-ink-600 dark:text-ink-300">Last time: {{ formatSets(session.last[g.exercise]!.sets) }}</p>
-				<p v-if="!session.is_finished && session.last[g.exercise] && readyForMore(session.last[g.exercise]!.sets, g.sets[0]!.target)" class="mt-2 flex items-center gap-2 rounded-xl bg-mint-50 px-3 py-2 text-[13px] font-bold text-mint-700 dark:bg-mint-500/10 dark:text-mint-400">
+				<p v-if="!session.is_finished && session.last[g.exercise] && readyForMore(session.last[g.exercise]!.sets, g.sets[0]!.target) && g.sets[0]!.weight <= session.last[g.exercise]!.sets[0]!.weight" class="mt-2 flex items-center gap-2 rounded-xl bg-mint-50 px-3 py-2 text-[13px] font-bold text-mint-700 dark:bg-mint-500/10 dark:text-mint-400">
 					<TrendingUp class="h-4 w-4 shrink-0" /> You hit every rep last time. Try a little more weight.
 				</p>
 				<div class="mt-2 space-y-1">

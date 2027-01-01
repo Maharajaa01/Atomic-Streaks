@@ -10,7 +10,7 @@ from datetime import timedelta
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from atomic_streak.services import meals, workouts
+from atomic_streak.services import meals, sync, workouts
 from atomic_streak.services.fitness import (
 	DAYS_BACK,
 	MEAL_LOG,
@@ -102,6 +102,13 @@ class TestWorkouts(FitnessTestCase):
 		self.log(plan, self.day(-7), [(20, 10)])
 		workouts.save_plan(ALICE, {"exercises": [{"exercise": "Bench press", "sets": 1, "unit": "lbs"}]}, plan["name"])
 		self.assertEqual(workouts.start(ALICE, plan["name"])["sets"][0]["weight"], 0)
+
+	def test_planned_weight_beats_last_time(self):
+		plan = self.plan(exercises=[{"exercise": "Bench press", "sets": 2, "weight": 17.5}])
+		self.assertEqual(plan["exercises"][0]["weight"], 17.5)
+		s = self.log(plan, self.day(-7), [(15, 10), (17.5, 8)])
+		s = workouts.start(ALICE, plan["name"])
+		self.assertEqual([(r["weight"], r["reps"]) for r in s["sets"]], [(17.5, 0), (17.5, 8)])
 
 	def test_starting_twice_resumes_but_finished_allows_another(self):
 		plan = self.plan()
@@ -250,3 +257,43 @@ class TestMeals(FitnessTestCase):
 		for doctype in (WORKOUT_PLAN, WORKOUT_SESSION, MEAL_PLAN, MEAL_LOG):
 			self.assertFalse(frappe.has_permission(doctype, "read", user=ALICE), doctype)
 			self.assertFalse(frappe.has_permission(doctype, "create", user=ALICE), doctype)
+
+
+class TestSync(FitnessTestCase):
+	def test_plans_are_updated_by_title_not_copied(self):
+		exercises = [{"exercise": "Row", "sets": 3, "target": "8-10", "weight": 80, "unit": "lbs"}]
+		sync.save_workout_plans(ALICE, [{"title": "Pull", "weekday": "Tuesday", "exercises": exercises}])
+		plans = sync.save_workout_plans(ALICE, [{"title": " pull ", "rest_seconds": 120}])
+		self.assertEqual([(p["weekday"], p["rest_seconds"]) for p in plans], [("Tuesday", 120)])
+		self.assertEqual((plans[0]["exercises"][0]["weight"], plans[0]["exercises"][0]["unit"]), (80, "lbs"))
+
+	def test_same_meal_title_on_different_days(self):
+		dinner = [{"title": "Dinner", "weekdays": ["Monday"], "foods": "chicken"}, {"title": "Dinner", "weekdays": ["Thursday"], "foods": "fish"}]
+		sync.save_meal_plan(ALICE, dinner)
+		plan = sync.save_meal_plan(ALICE, [{"title": "Dinner", "weekdays": ["Thursday"], "meal_time": "21:15"}])
+		self.assertEqual({(m["foods"], m["meal_time"]) for m in plan}, {("chicken", None), ("fish", "21:15")})
+
+	def test_log_workout_replaces_the_same_day(self):
+		sync.save_workout_plans(ALICE, [{"title": "Pull", "exercises": [{"exercise": "Row", "sets": 1, "target": "8-10", "unit": "lbs"}]}])
+		for reps in (8, 9):
+			s = sync.log_workout(ALICE, "Pull", [{"exercise": "row", "weight": 80, "reps": reps}, {"exercise": "Plank", "measure": "Time", "reps": 45}])
+		self.assertEqual(len(workouts.overview(ALICE)["sessions"]), 1)
+		self.assertEqual([(r["exercise"], r["unit"], r["target"], r["reps"], r["is_done"]) for r in s["sets"]], [("Row", "lbs", "8-10", 9, 1), ("Plank", "kg", "", 45, 1)])
+		self.assertEqual((s["is_finished"], bool(s["workout_plan"])), (1, True))
+
+	def test_log_meals(self):
+		sync.save_meal_plan(ALICE, [{"title": "Lunch", "foods": "rice", "protein": 40}])
+		for _i in range(2):
+			day = sync.log_meals(ALICE, [{"title": "lunch", "protein": 30}, {"title": "Shake", "protein": 24}])
+		self.assertEqual({(m["title"], m["foods"], m["protein"]) for m in day["meals"]}, {("Lunch", "rice", 30), ("Shake", "", 24)})
+		day = sync.log_meals(ALICE, [{"title": "Lunch", "eaten": False}, {"title": "Shake", "eaten": False}])
+		self.assertEqual([(m["title"], m["log"]) for m in day["meals"]], [("Lunch", None)])
+
+	def test_other_users_records_cannot_be_named(self):
+		name = sync.save_workout_plans(ALICE, [{"title": "Pull", "exercises": [{"exercise": "Row", "sets": 1}]}])[0]["name"]
+		meal = sync.save_meal_plan(ALICE, [{"title": "Lunch"}])[0]["name"]
+		frappe.set_user(BOB)
+		self.assert_not_found(
+			lambda: sync.save_workout_plans(BOB, [{"name": name, "title": "x"}]),
+			lambda: sync.save_meal_plan(BOB, [{"name": meal, "title": "x"}]),
+		)

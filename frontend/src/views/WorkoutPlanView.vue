@@ -55,7 +55,7 @@ const editing = ref<{ index: number; data: PlanExercise } | null>(null)
 function openExercise(index: number) {
 	const list = form.value!.exercises
 	const unit = list[list.length - 1]?.unit ?? "kg"
-	editing.value = { index, data: { ...(list[index] ?? { exercise: "", sets: 3, target: "8-10", measure: "Weight and reps", unit }) } }
+	editing.value = { index, data: { ...(list[index] ?? { exercise: "", sets: 3, target: "8-10", measure: "Weight and reps", unit, weight: 0 }) } }
 }
 function applyExercise() {
 	const e = editing.value
@@ -77,7 +77,7 @@ function move(by: -1 | 1) {
 	list.splice(from + by, 0, item!)
 	editing.value!.index = from + by
 }
-const describe = (e: PlanExercise) => `${e.sets} set${e.sets === 1 ? "" : "s"}${e.target ? ` × ${e.target}` : ""} ${e.measure === "Time" ? "sec" : "reps"}`
+const describe = (e: PlanExercise) => `${e.sets} set${e.sets === 1 ? "" : "s"}${e.target ? ` × ${e.target}` : ""} ${e.measure === "Time" ? "sec" : "reps"}${e.measure === "Weight and reps" && e.weight ? ` · ${e.weight} ${e.unit}` : ""}`
 
 // ------------------------------------------------------------------ save
 async function save() {

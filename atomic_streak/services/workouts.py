@@ -1,8 +1,8 @@
 """Workout tracking: reusable workouts, and the sets done in each session.
 
 Starting a workout copies its exercises into a session, so editing or deleting the workout later
-never changes what was recorded. Each new set starts from the numbers of the last session that had
-the same exercise.
+never changes what was recorded. Each new set starts from the weight planned for it, or else from the
+numbers of the last session that had the same exercise.
 """
 
 from datetime import date
@@ -27,7 +27,7 @@ MAX_PLANS = 30
 RECENT = 20
 HISTORY = 12
 SET_FIELDS = ("exercise", "measure", "unit", "target", "weight", "reps", "is_done")
-EXERCISE_FIELDS = ("exercise", "sets", "target", "measure", "unit")
+EXERCISE_TEXT = ("exercise", "target", "measure", "unit")
 
 # (title, weekday, [(exercise, target, measure)]): a common five-day split people can start from and edit
 W, R, T = "Weight and reps", "Reps", "Time"
@@ -48,7 +48,7 @@ def _plan_out(doc) -> dict:
 		"weekday": doc.weekday or "",
 		"warmup": doc.warmup or "",
 		"rest_seconds": doc.rest_seconds,
-		"exercises": [{f: r.get(f) or "" for f in EXERCISE_FIELDS} for r in doc.exercises],
+		"exercises": [{**{f: r.get(f) or "" for f in EXERCISE_TEXT}, "sets": r.sets, "weight": r.weight or 0} for r in doc.exercises],
 	}
 
 
@@ -73,7 +73,7 @@ def save_plan(user: str, data: dict, name: str | None = None) -> dict:
 	if "exercises" in data:
 		doc.set("exercises", [])
 		for r in rows(data["exercises"], _("Exercises")):
-			doc.append("exercises", {"sets": r.get("sets"), **{f: text(r, f) for f in EXERCISE_FIELDS if f != "sets"}})
+			doc.append("exercises", {"sets": r.get("sets"), "weight": r.get("weight"), **{f: text(r, f) for f in EXERCISE_TEXT}})
 	store(doc)
 	return _plan_out(doc)
 
@@ -210,6 +210,8 @@ def start(user: str, plan: str | None = None, day=None) -> dict:
 			before = [s for s in previous[0]["sets"] if s["unit"] == e.unit and s["measure"] == e.measure] if previous else []
 			for i in range(e.sets):
 				known = before[min(i, len(before) - 1)] if before else {}
+				if e.weight and known.get("weight") != e.weight:
+					known = {"weight": e.weight}  # the planned weight wins; old reps don't apply to it
 				doc.append(
 					"sets",
 					{

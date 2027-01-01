@@ -10,7 +10,8 @@
   "sets",
   "target",
   "measure",
-  "unit"
+  "unit",
+  "weight"
  ],
  "fields": [
   {
@@ -50,12 +51,21 @@
    "label": "Unit",
    "options": "kg\nlbs",
    "default": "kg"
+  },
+  {
+   "fieldname": "weight",
+   "fieldtype": "Float",
+   "label": "Weight",
+   "precision": "2",
+   "non_negative": 1,
+   "in_list_view": 1,
+   "description": "Optional. Empty starts from last time's weight."
   }
  ],
  "index_web_pages_for_search": 0,
  "istable": 1,
  "links": [],
- "modified": "2027-01-01 09:00:00.000000",
+ "modified": "2027-01-02 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Atomic Streak",
  "name": "Atomic Workout Plan Exercise",

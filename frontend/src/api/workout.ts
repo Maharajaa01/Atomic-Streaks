@@ -10,6 +10,8 @@ export interface PlanExercise {
 	target: string
 	measure: Measure
 	unit: WeightUnit
+	/** planned weight; 0 = start from last time */
+	weight: number
 }
 
 export interface WorkoutPlanInput {
